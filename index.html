@@ -36,13 +36,7 @@ h2, h3 { line-height: 1.35; }
 .to-light, html[data-theme="dark"] .to-dark { display: none; }
 html[data-theme="dark"] .to-light { display: inline; }
 .fm-lang #theme { margin-left: 0.5rem; }
-.fm-teamname { font-size: 1.1rem; }
-.fm-team { margin: 0; }
-.fm-team > div { display: grid; grid-template-columns: 7rem 1fr; gap: 0.25rem 1rem; align-items: baseline; padding: 0.7rem 0; border-bottom: 1px solid var(--global-divider-color); }
-.fm-team dt { color: var(--global-text-color-light); }
-.fm-team dd { margin: 0; font-weight: 500; }
-.fm-team .lead dd { font-size: 1.35rem; font-weight: 700; }
-.fm-team ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin: 0; padding: 0; list-style: none; }
+.fm .fm-team th { width: 9rem; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
   .fm-hero { display: flex; flex-wrap: wrap-reverse; gap: 1.5rem 3rem; align-items: center; justify-content: space-between; margin: 1rem 0 2rem; }
@@ -156,12 +150,14 @@ html[data-theme="dark"] .to-light { display: inline; }
   </div>
 
   <h2 id="team"><span lang="ko">팀</span><span lang="en">Team</span></h2>
-  <p class="fm-teamname"><strong><span lang="ko">국민대학교 FOSCAR</span><span lang="en">FOSCAR, Kookmin University</span></strong></p>
-  <dl class="fm-team">
-    <div class="lead"><dt><span lang="ko">팀장</span><span lang="en">Team leader</span></dt><dd><a href="https://hyuckpa03.github.io/"><span lang="ko">장우혁</span><span lang="en">Woohyuck Jang (장우혁)</span></a></dd></div>
-    <div><dt><span lang="ko">팀원</span><span lang="en">Members</span></dt><dd><ul lang="ko-KR"><li>김지원</li><li>박도연</li><li>박가은</li><li>최재훈</li><li>이정후</li><li>이하람</li></ul></dd></div>
-    <div><dt><span lang="ko">지도교수</span><span lang="en">Advisor</span></dt><dd lang="ko-KR">한재섭</dd></div>
-  </dl>
+  <table class="fm-stack fm-team">
+    <tbody>
+      <tr><th scope="row"><span lang="ko">팀명</span><span lang="en">Team name</span></th><td><span lang="ko">국민대학교 FOSCAR</span><span lang="en">Kookmin University FOSCAR</span></td></tr>
+      <tr><th scope="row"><span lang="ko">팀장</span><span lang="en">Team leader</span></th><td>장우혁</td></tr>
+      <tr><th scope="row"><span lang="ko">팀원</span><span lang="en">Members</span></th><td>김지원, 박도연, 박가은, 최재훈, 이정후, 이하람</td></tr>
+      <tr><th scope="row"><span lang="ko">지도교수</span><span lang="en">Advisor</span></th><td>한재섭</td></tr>
+    </tbody>
+  </table>
 
   <h2 id="stack"><span lang="ko">사용한 기술 스택</span><span lang="en">Tech stack</span></h2>
   <table class="fm-stack">
