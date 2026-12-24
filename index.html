@@ -36,6 +36,21 @@ h2, h3 { line-height: 1.35; }
 .to-light, html[data-theme="dark"] .to-dark { display: none; }
 html[data-theme="dark"] .to-light { display: inline; }
 .fm-lang #theme { margin-left: 0.5rem; }
+.slider { position: relative; margin: 1.5rem 0; }
+.slides { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; border-radius: 4px; }
+.slides::-webkit-scrollbar { display: none; }
+.fm .slides figure { flex: 0 0 100%; margin: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.fm .slides img { display: block; }
+.fm .slides figcaption { padding-right: 14rem; }
+.arrow { position: absolute; top: calc((100vw - 2.5rem) * 987 / 3200); transform: translateY(-50%); display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: rgb(22 29 41 / 0.72); color: #fff; cursor: pointer; }
+.arrow:hover { background: #161d29; }
+.arrow:focus-visible { outline: 3px solid #ffe94a; outline-offset: 2px; }
+.prev { left: 0.75rem; } .next { right: 0.75rem; }
+@media (min-width: 58rem) { .arrow { top: calc(55.5rem * 987 / 3200); } }
+.slider-bar { position: absolute; right: 0; bottom: -0.35rem; align-items: center; gap: 0.75rem; }
+.count { color: var(--global-text-color-light); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.slider[data-playing="true"] .is-off, .slider:not([data-playing="true"]) .is-on { display: none; }
+@media (max-width: 600px) { .fm .slides figcaption { padding-right: 0; } .slider-bar { position: static; margin-top: 0.5rem; justify-content: flex-end; } }
 .fm .fm-team th { width: 9rem; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
@@ -134,19 +149,24 @@ html[data-theme="dark"] .to-light { display: inline; }
   <h2 id="award"><span lang="ko">국토교통부 장관상 수상</span><span lang="en">Minister’s Award</span></h2>
   <p lang="ko">국민대학교 소프트웨어융합대학 전공 동아리 FOSCAR 7명이 한 팀으로 출전해 AI융합자율주행 부문 <strong>대상(국토교통부 장관상)</strong>과 상금 500만 원을 받았습니다. 대회는 2026년 10월 30일부터 31일까지 한국교통안전공단 자동차안전연구원에서 열렸습니다.</p>
   <p lang="en">Seven members of FOSCAR, a student club at Kookmin University’s College of Computer Science, won the <strong>Grand Prize (Minister of Land, Infrastructure and Transport Award)</strong> in the AI-Integrated Autonomous Driving division, with a prize of 5 million won. The competition ran on October 30–31, 2026 at the Korea Automobile Testing & Research Institute.</p>
-  <figure>
+  <div class="slider" id="slider" role="group" aria-roledescription="carousel" aria-label="수상 사진 / Award photos">
+    <div class="slides" tabindex="0">
+    <figure>
       <img src="img/award-stage.jpg" width="1600" height="987" alt="The team on stage with the certificate, prize board and winner’s flag under a screen reading Grand Prize" />
       <figcaption><span lang="ko">시상식 무대에서 받은 상장, 상금 보드, 우승기</span><span lang="en">On stage with the certificate, prize board and winner’s flag</span></figcaption>
     </figure>
-  <div class="fm-photos">
     <figure>
-      <img src="img/award-team.jpg" width="1200" height="663" loading="lazy" alt="Seven team members outdoors holding the flag, prize board, trophy and certificate" />
+      <img src="img/award-team.jpg" width="1600" height="987" alt="Seven team members outdoors holding the flag, prize board, trophy and certificate" />
       <figcaption><span lang="ko">시상식을 마치고 팀원들과</span><span lang="en">The team after the ceremony</span></figcaption>
     </figure>
     <figure>
-      <img src="img/award-banner.jpg" width="1200" height="663" loading="lazy" alt="A Kookmin University banner announcing the award" />
+      <img src="img/award-banner.jpg" width="1600" height="987" alt="A Kookmin University banner announcing the award" />
       <figcaption><span lang="ko">교내에 걸린 수상 축하 현수막</span><span lang="en">The banner on campus announcing the award</span></figcaption>
     </figure>
+    </div>
+    <button type="button" class="arrow prev" aria-label="이전 사진 / Previous photo"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+    <button type="button" class="arrow next" aria-label="다음 사진 / Next photo"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+    <div class="fm-lang slider-bar"><span class="count" aria-hidden="true">1 / 3</span><button type="button" class="play"><span class="is-on"><span lang="ko">자동 넘김 멈추기</span><span lang="en">Pause</span></span><span class="is-off"><span lang="ko">자동 넘김 시작</span><span lang="en">Play</span></span></button></div>
   </div>
 
   <h2 id="team"><span lang="ko">팀</span><span lang="en">Team</span></h2>
@@ -404,6 +424,43 @@ html[data-theme="dark"] .to-light { display: inline; }
       });
     });
     if (new URLSearchParams(location.search).get("lang") === "en") set("en");
+  })();
+
+  (function () {
+    var box = document.getElementById("slider"), track = box.querySelector(".slides"), n = track.children.length;
+    var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var playing = !reduce, hover = false, focus = false, visible = false, timer = 0;
+    var index = 0;
+    function show() { box.querySelector(".count").textContent = index + 1 + " / " + n; box.dataset.playing = playing; }
+    function schedule() {
+      clearTimeout(timer);
+      if (playing && !hover && !focus && visible && !document.hidden) timer = setTimeout(function () { go(index + 1); }, 5000);
+    }
+    function go(i) {
+      index = (i + n) % n;
+      track.scrollTo({ left: index * track.clientWidth, behavior: reduce ? "auto" : "smooth" });
+      show(); schedule();
+    }
+    var settle = 0;
+    track.addEventListener("scroll", function () {
+      clearTimeout(settle);
+      settle = setTimeout(function () { index = Math.round(track.scrollLeft / track.clientWidth); show(); schedule(); }, 150);
+    });
+    box.querySelector(".prev").addEventListener("click", function () { go(index - 1); });
+    box.querySelector(".next").addEventListener("click", function () { go(index + 1); });
+    box.querySelector(".play").addEventListener("click", function () { playing = !playing; show(); schedule(); });
+    track.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(index - 1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); go(index + 1); }
+    });
+    box.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { hover = true; schedule(); } });
+    box.addEventListener("pointerleave", function () { hover = false; schedule(); });
+    box.addEventListener("focusin", function (e) { focus = e.target.matches(":focus-visible"); schedule(); });
+    box.addEventListener("focusout", function () { focus = false; schedule(); });
+    document.addEventListener("visibilitychange", schedule);
+    new IntersectionObserver(function (e) { visible = e[0].isIntersecting; schedule(); }, { threshold: 0.4 }).observe(box);
+    addEventListener("resize", function () { track.scrollTo({ left: index * track.clientWidth, behavior: "auto" }); });
+    show();
   })();
 
   document.getElementById("theme").addEventListener("click", function () {
